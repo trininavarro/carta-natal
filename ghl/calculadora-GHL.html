@@ -1,0 +1,535 @@
+<!-- Calculadora de carta natal · Trini Navarro · código: https://github.com/trininavarro/carta-natal (AGPL) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400&display=swap">
+<style>
+/* DISEÑO CARTA NATAL (estilo mapa) · marca Trini Navarro
+   Cormorant Garamond para títulos, Jost 300 para textos. Crema, burdeos, rosa, café y un toque de dorado.
+   La carta de la portada es ilustrativa. La rueda de resultados es la carta REAL de cada persona. */
+:root{
+  --crema:#F5EEE6; --burdeos:#84435A; --rosa:#F2DFD8; --cafe:#3B2E28; --dorado:#F5A23A;
+  --muted:#6E5F57; --line:rgba(59,46,40,.18);
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --sans:"Jost","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --glifos:'Apple Symbols','Segoe UI Symbol','Noto Sans Symbols 2',serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--crema);color:var(--cafe);font-family:var(--sans);font-weight:300;font-size:1.0625rem;line-height:1.65;overflow-x:hidden}
+/* grano de papel */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;mix-blend-mode:multiply;opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .18 0 0 0 0 .16 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{max-width:62rem;margin:0 auto;padding:0 24px;position:relative}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1;margin:0;text-wrap:balance}
+em{font-style:italic;color:var(--burdeos)}
+p{margin:0}
+a{color:var(--burdeos)}
+:focus-visible{outline:2px solid var(--burdeos);outline-offset:3px;border-radius:2px}
+svg .fino{stroke:currentColor;stroke-opacity:.22;fill:none}
+svg .medio{stroke:currentColor;stroke-opacity:.5;fill:none}
+svg .glifo{fill:currentColor;font-family:var(--glifos)}
+svg .num{fill:currentColor;fill-opacity:.55;font-family:var(--sans);font-weight:300}
+
+/* ---------- Portada: la carta entera, cortada por el borde ---------- */
+.portada{position:relative;min-height:min(72svh,640px);display:flex;flex-direction:column;justify-content:flex-end;padding:36px 0 40px;overflow:hidden}
+.portada .cielo{position:absolute;width:min(1000px,150vw);aspect-ratio:1;right:-480px;top:50%;transform:translateY(-50%);color:var(--cafe);opacity:.55;pointer-events:none}
+.portada .cielo svg{width:100%;height:100%;display:block;overflow:visible}
+.portada .cielo svg *{vector-effect:non-scaling-stroke}
+.portada .wrap{width:100%}
+.previo{font-family:var(--serif);font-style:italic;font-size:1.35rem;margin-bottom:auto;padding-bottom:48px}
+.portada .wrap{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+.portada h1{font-size:clamp(3.4rem,11.5vw,8.6rem);line-height:.9;letter-spacing:-.015em;position:relative}
+.portada h1 em{display:block}
+.portada .sub{margin-top:22px;max-width:27rem;font-size:1.15rem;position:relative}
+.bajar{align-self:flex-start;display:inline-block;margin-top:34px;font-family:var(--serif);font-style:italic;font-size:1.35rem;color:var(--cafe);text-decoration:none;border-bottom:1px solid var(--burdeos);position:relative}
+@media (max-width:640px){
+  .portada{min-height:68svh;padding-bottom:28px}
+  .portada .cielo{width:150vw;right:-78vw;top:34%;opacity:.5}
+}
+
+/* ---------- Formulario ---------- */
+.datos{padding:40px 0 16px}
+.datos h2{font-size:clamp(2.4rem,6vw,3.6rem)}
+.datos .bajada{margin-top:14px;color:var(--muted);max-width:30rem}
+form{margin-top:28px;display:grid;gap:26px;max-width:40rem}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-family:var(--serif);font-size:1.6rem;line-height:1.1;padding:0;margin-bottom:6px}
+legend em{font-style:italic}
+.fila{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+input,select,button{font:inherit;color:inherit}
+input[type=number],input[type=text],select{background:transparent;border:0;border-bottom:1px solid rgba(59,46,40,.45);padding:8px 2px;border-radius:0;font-size:1.1rem;font-weight:400;min-width:0;-webkit-appearance:none;appearance:none}
+select{padding-right:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%233B2E28' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right 4px center}
+input:focus,select:focus{outline:none;border-bottom-color:var(--burdeos);border-bottom-width:2px}
+input::placeholder{color:rgba(59,46,40,.4)}
+.dia{width:4.4rem}.anio{width:5.8rem}.mes{width:10rem}.hm{width:3.8rem;text-align:center}
+.sep{font-family:var(--serif);font-size:1.4rem}
+.check{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:.98rem;color:var(--muted);cursor:pointer}
+.check input{accent-color:var(--burdeos);width:18px;height:18px}
+.lugar{display:flex;gap:14px;align-items:flex-end}
+.lugar input{flex:1}
+.btn-sec{background:none;border:1px solid var(--cafe);border-radius:999px;padding:8px 20px;cursor:pointer;font-size:.95rem;white-space:nowrap;font-weight:400}
+.btn-sec:hover{background:var(--cafe);color:var(--crema)}
+.opciones{list-style:none;margin:14px 0 0;padding:0}
+.opciones button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 4px;cursor:pointer;font-weight:400}
+.opciones button:hover{background:var(--rosa)}
+.opciones small{color:var(--muted);font-weight:300}
+.elegido{margin-top:12px;font-size:.98rem;color:var(--muted)}
+.elegido strong{color:var(--cafe);font-weight:400}
+.nota{font-size:.92rem;color:var(--muted)}
+.error{color:var(--burdeos);font-size:.98rem;font-weight:400}
+.btn{justify-self:start;background:var(--burdeos);color:var(--crema);border:0;border-radius:999px;padding:16px 38px;font-size:1.05rem;font-weight:400;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.6;cursor:wait}
+
+/* ---------- Resultado ---------- */
+#resultado{padding-top:56px}
+.res-titulo h2{font-size:clamp(2.8rem,8vw,5.4rem);line-height:.95}
+.res-titulo h2 em{display:block}
+.res-titulo p{margin-top:14px;color:var(--muted);font-size:1.1rem}
+
+/* las tres claves, alineadas */
+.claves{margin-top:36px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:start}
+.clave{min-width:0}
+.clave .gl{font-family:var(--glifos);font-size:2rem;line-height:1;color:var(--cafe);opacity:.75}
+.clave .gl.ac{font-family:var(--serif);font-style:italic;font-size:1.7rem}
+.clave .gl{height:2rem}
+.clave .que{font-family:var(--serif);font-style:italic;font-size:1.25rem;margin-top:6px;color:var(--muted)}
+.clave h3{font-size:clamp(2.6rem,5vw,3.6rem);margin-top:2px}
+.clave .gr{font-size:.95rem;color:var(--muted);margin-top:6px}
+.clave p.txt{margin-top:8px;max-width:17rem}
+.clave:nth-child(3) h3{font-style:italic;color:var(--burdeos)}
+@media (max-width:760px){
+  .claves{grid-template-columns:1fr;gap:24px}
+}
+
+/* la rueda real, con las notas de cómo se lee */
+.mapa{margin-top:64px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:center}
+.rueda{color:var(--cafe)}
+.rueda svg{width:100%;height:auto;display:block;overflow:visible}
+.rueda .eje{stroke:var(--burdeos);stroke-opacity:.85}
+.rueda .t-eje{fill:var(--burdeos);font-family:var(--serif);font-style:italic;font-size:17px}
+.rueda .asp-suave{stroke:currentColor;stroke-opacity:.28}
+.rueda .asp-tenso{stroke:var(--burdeos);stroke-opacity:.55}
+.leer h2{font-size:clamp(2.2rem,4.5vw,3.2rem)}
+.leer dl{margin:20px 0 0}
+.leer dl div{padding:14px 0;border-top:1px solid var(--line)}
+.leer dt{font-family:var(--serif);font-size:1.75rem;font-weight:500;line-height:1}
+.leer dt em{font-weight:400}
+.leer dd{margin:6px 0 0}
+.leer .ley{margin-top:18px;font-size:.88rem;color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+.leer .ley i{display:inline-block;width:22px;height:0;border-top:1px solid;vertical-align:middle;margin-right:6px}
+@media (max-width:760px){.mapa{grid-template-columns:1fr;margin-top:48px;gap:24px}.rueda{margin:0 -20px}}
+@media (max-width:420px){.mes{width:8.4rem}.dia{width:3.6rem}.anio{width:5rem}.fila{gap:10px}}
+
+.tabla-titulo{margin-top:64px;font-size:clamp(2.2rem,5vw,3rem)}
+table{width:100%;border-collapse:collapse;margin-top:22px;font-size:1rem}
+th{text-align:left;font-weight:300;color:var(--muted);font-size:.88rem;padding:6px 4px;border-bottom:1px solid rgba(59,46,40,.45)}
+td{padding:11px 4px;border-bottom:1px solid var(--line)}
+td:first-child{font-weight:400}
+td .gp{font-family:var(--glifos);display:inline-block;width:1.6em;opacity:.75}
+td.num{color:var(--muted);font-variant-numeric:tabular-nums}
+details{margin-top:30px}
+summary{cursor:pointer;font-family:var(--serif);font-style:italic;font-size:1.4rem}
+.datos-usados{margin-top:28px;font-size:.88rem;color:var(--muted);border-left:2px solid var(--dorado);padding-left:14px;max-width:44rem}
+
+/* ---------- Cierre en burdeos, con su carta gigante detrás ---------- */
+.cierre{position:relative;overflow:hidden;margin-top:72px;padding:80px 0 76px;background:var(--burdeos);color:var(--crema)}
+.cierre .detras{position:absolute;width:1300px;max-width:none;right:-420px;top:50%;transform:translateY(-50%);color:var(--crema);opacity:.32;pointer-events:none}
+.cierre .detras svg{width:100%;height:auto;display:block;overflow:visible}
+.cierre .detras text{display:none}
+.cierre .pre{font-family:var(--serif);font-style:italic;font-size:1.45rem;position:relative;opacity:.9}
+.cierre h2{font-size:clamp(2.8rem,8vw,5.6rem);line-height:.95;position:relative;max-width:13ch;margin-top:10px}
+.cierre h2 em{color:var(--dorado)}
+.cierre .cuerpo{margin-top:24px;max-width:32rem;position:relative;font-size:1.12rem}
+.cierre .cuerpo strong{font-weight:400}
+.acciones{position:relative;margin-top:34px;display:flex;flex-wrap:wrap;gap:22px 36px;align-items:flex-start}
+.cierre a.btn-claro{display:inline-block;background:var(--crema);color:var(--burdeos);text-decoration:none;border-radius:999px;padding:16px 32px;font-weight:400;font-size:1.05rem}
+.cierre a.btn-claro:hover{background:#fff}
+.wsp{max-width:19rem}
+.wsp .btn-borde{display:inline-block;border:1px solid var(--crema);color:var(--crema);text-decoration:none;border-radius:999px;padding:15px 30px;font-weight:400;font-size:1.05rem}
+.wsp .btn-borde:hover{background:var(--crema);color:var(--burdeos)}
+.wsp span{display:block;margin-top:10px;font-size:.92rem;opacity:.85;line-height:1.45}
+@media (max-width:640px){.cierre .detras{width:900px;right:-560px}.acciones{flex-direction:column}}
+
+/* ---------- Firma ---------- */
+footer{padding:44px 0 40px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+footer .firma{display:flex;align-items:center;gap:16px}
+footer .firma svg{width:58px;height:58px;color:var(--cafe);opacity:.7}
+footer .firma b{display:block;font-family:var(--serif);font-weight:500;font-size:1.6rem;line-height:1}
+footer .firma small{font-size:.88rem;color:var(--muted)}
+footer .links{font-size:.88rem;color:var(--muted)}
+footer .links a{color:inherit}
+
+/* entradas suaves */
+.in{opacity:0;transform:translateY(18px);transition:opacity 1s ease,transform 1s ease}
+.visto .in{opacity:1;transform:none}
+.visto .d1{transition-delay:.25s}.visto .d2{transition-delay:.5s}.visto .d3{transition-delay:.75s}
+@media (prefers-reduced-motion:reduce){.in{opacity:1;transform:none;transition:none}}
+</style>
+<style>
+.cc-raiz{width:100vw;position:relative;left:50%;margin-left:-50vw;background:var(--crema);overflow-x:clip}
+html{background:#F5EEE6}
+.c-section:has(.cc-raiz),.c-row:has(.cc-raiz),.c-column:has(.cc-raiz){padding:0!important;margin:0!important}
+</style>
+<div class="cc-raiz">
+<section class="portada visto">
+  <div class="cielo" aria-hidden="true"><svg id="cartaPortada" viewBox="0 0 2000 2000"></svg></div>
+  <div class="wrap">
+    <div class="previo in">una herramienta de Trini Navarro</div>
+    <h1 class="in d1">Tu carta natal, <em>tu mapa de ruta</em></h1>
+    <p class="sub in d2">Una fotografía del cielo en el momento y el lugar exactos en que naciste. Calcúlala gratis en un minuto.</p>
+  </div>
+</section>
+
+<section class="datos" id="datos">
+  <div class="wrap">
+    <h2>Tus <em>coordenadas</em></h2>
+    <p class="bajada">Necesitas tres datos: el día, la hora y el lugar donde naciste.</p>
+
+    <form id="form" novalidate>
+      <fieldset>
+        <legend>¿Qué día <em>naciste</em>?</legend>
+        <div class="fila">
+          <input class="dia" id="dia" type="number" inputmode="numeric" min="1" max="31" placeholder="Día" aria-label="Día" required>
+          <select class="mes" id="mes" aria-label="Mes" required>
+            <option value="">Mes</option>
+            <option value="1">enero</option><option value="2">febrero</option><option value="3">marzo</option><option value="4">abril</option>
+            <option value="5">mayo</option><option value="6">junio</option><option value="7">julio</option><option value="8">agosto</option>
+            <option value="9">septiembre</option><option value="10">octubre</option><option value="11">noviembre</option><option value="12">diciembre</option>
+          </select>
+          <input class="anio" id="anio" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Año" aria-label="Año" required>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>¿A qué <em>hora</em>?</legend>
+        <div class="fila" id="filaHora">
+          <input class="hm" id="hora" type="number" inputmode="numeric" min="0" max="23" placeholder="hh" aria-label="Hora (0 a 23)">
+          <span class="sep">:</span>
+          <input class="hm" id="minuto" type="number" inputmode="numeric" min="0" max="59" placeholder="mm" aria-label="Minutos">
+          <span class="nota">en formato 24 h (por ejemplo, 15:30)</span>
+        </div>
+        <label class="check"><input type="checkbox" id="sinHora"> No sé mi hora de nacimiento</label>
+        <p class="nota" id="avisoSinHora" hidden>Sin la hora no se puede calcular tu Ascendente ni tus casas. Igual verás tu Sol y tus planetas. Si puedes, búscala en tu certificado de nacimiento o pregúntale a tu familia.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>¿<em>Dónde</em> naciste?</legend>
+        <div class="lugar">
+          <input type="text" id="lugar" placeholder="Ciudad (por ejemplo, Santiago o Valencia, España)" autocomplete="off" aria-label="Ciudad de nacimiento">
+          <button type="button" class="btn-sec" id="buscar">Buscar</button>
+        </div>
+        <ul class="opciones" id="opciones" aria-label="Elige tu ciudad"></ul>
+        <p class="elegido" id="elegido" hidden></p>
+      </fieldset>
+
+      <p class="error" id="error" role="alert" hidden></p>
+      <button class="btn" type="submit">Calcular mi carta</button>
+    </form>
+  </div>
+</section>
+
+<section id="resultado" hidden aria-live="polite">
+  <div class="wrap">
+    <div class="res-titulo">
+      <h2 class="in">Tu carta, <em>tu mapa</em></h2>
+      <p class="in d1" id="resumenDatos"></p>
+    </div>
+
+    <div class="claves" id="claves"></div>
+
+    <div class="mapa">
+      <div class="rueda in" id="rueda"></div>
+      <div class="leer in d1">
+        <h2>Cómo se <em>lee</em></h2>
+        <dl>
+          <div><dt>Planeta, <em>qué</em></dt><dd>la energía que se mueve en ti</dd></div>
+          <div><dt>Signo, <em>cómo</em></dt><dd>la forma en que se expresa</dd></div>
+          <div id="leerCasa"><dt>Casa, <em>dónde</em></dt><dd>el área de tu vida en que se vive</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <h3 class="tabla-titulo">Todos tus <em>planetas</em></h3>
+    <table>
+      <thead><tr><th>Planeta</th><th>Signo</th><th>Grado</th><th id="thCasa">Casa</th></tr></thead>
+      <tbody id="tabla"></tbody>
+    </table>
+    <details id="detCasas">
+      <summary>Ver las cúspides de tus casas</summary>
+      <table><thead><tr><th>Casa</th><th>Signo</th><th>Grado</th></tr></thead><tbody id="tablaCasas"></tbody></table>
+    </details>
+    <p class="datos-usados" id="datosUsados"></p>
+  </div>
+
+  <div class="cierre">
+    <div class="detras" id="detras" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="pre">Lo que acabas de ver es la foto.</p>
+      <h2>Ahora, conviértela en <em>tu ruta</em>.</h2>
+      <p class="cuerpo">Tu carta muestra cómo trabajas mejor, cómo vendes desde tu forma natural y hacia dónde crecer. En el <strong>Mapa Emprendedor</strong> te lo traduzco a decisiones concretas para tu negocio: un informe de más de 40 páginas hecho con tu carta y, si quieres, una sesión 1:1 para verlo juntas.</p>
+      <div class="acciones">
+        <a class="btn-claro" href="https://soytrininavarro.com/mapaemprendedor" target="_blank" rel="noopener">Conoce el Mapa Emprendedor →</a>
+        <div class="wsp">
+          <a class="btn-borde" id="btnWsp" href="https://wa.me/34617548159" target="_blank" rel="noopener">Escríbeme por WhatsApp</a>
+          <span>Escríbeme directamente y te digo cómo puedes profundizar en tu mapa.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <div class="firma">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" class="medio"/><circle cx="50" cy="50" r="38" class="fino"/><circle cx="50" cy="50" r="16" class="fino"/><line x1="3" y1="50" x2="97" y2="50" class="medio"/><line x1="50" y1="3" x2="50" y2="97" class="fino"/></svg>
+      <div><b>Trini Navarro</b><small>Compartiendo Caminos</small></div>
+    </div>
+    <div class="links">© Trini Navarro · <a href="https://soytrininavarro.com" target="_blank" rel="noopener">soytrininavarro.com</a> · <a href="https://instagram.com/compartiendo.caminos" target="_blank" rel="noopener">@compartiendo.caminos</a><br><a href="https://github.com/trininavarro/carta-natal" target="_blank" rel="noopener">Código abierto (AGPL)</a> · cálculo con Swiss Ephemeris</div>
+  </footer>
+</div>
+
+<script type="module" src="https://trininavarro.github.io/carta-natal/motor.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var NS='http://www.w3.org/2000/svg';
+  var lugarElegido = null;
+  var VS = '︎'; // fuerza el símbolo en texto, no en emoji
+  var GLIFO_SIGNO = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'].map(function(g){return g+VS;});
+  var GLIFO = {sol:'☉',luna:'☽',mercurio:'☿',venus:'♀',marte:'♂',jupiter:'♃',saturno:'♄',urano:'♅',neptuno:'♆',pluton:'♇',nodo:'☊'};
+  var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+  // Textos de las tres claves: resumidos del Mapa Emprendedor, con las palabras de Trini
+  var TEXTO = {
+    sol: 'Tu identidad y motor creativo: tus talentos y aquello que necesitas expresar para encontrar tu propia dirección.',
+    luna: 'Tus necesidades emocionales y tu forma de trabajar: aquello que necesitas para sentirte sostenida.',
+    asc: 'Tu manera de iniciar y presentarte al mundo: cómo entras en contacto con lo nuevo y tomas la iniciativa.'
+  };
+
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function mostrarError(t){ var e=$('error'); e.textContent=t; e.hidden=!t; }
+  function dos(n){ return (n<10?'0':'')+n; }
+
+  /* ---------- Carta ilustrativa de la portada (no es la carta de nadie) ---------- */
+  (function(){
+    var svg=$('cartaPortada'), C=1000;
+    function P(l,r){ var a=l*Math.PI/180; return {x:C-r*Math.cos(a), y:C+r*Math.sin(a)}; }
+    function el(tag,at,txt){ var e=document.createElementNS(NS,tag); for(var k in at) e.setAttribute(k,at[k]); if(txt) e.textContent=txt; svg.appendChild(e); return e; }
+    function linea(a,b,c){ return el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,'class':c}); }
+    [900,780].forEach(function(r){ el('circle',{cx:C,cy:C,r:r,'class':'medio'}); });
+    [912,300].forEach(function(r){ el('circle',{cx:C,cy:C,r:r,'class':'fino'}); });
+    for(var g=0;g<360;g+=5) linea(P(g,780),P(g,g%30?792:900),g%30?'fino':'medio');
+    for(var k=0;k<12;k++) if(k%3) linea(P(k*30,300),P(k*30,780),'fino');
+    linea({x:30,y:C},{x:1970,y:C},'medio'); linea({x:C,y:30},{x:C,y:1970},'fino');
+    GLIFO_SIGNO.forEach(function(s,k){ var p=P(k*30+15,840); el('text',{x:p.x,y:p.y+15,'class':'glifo','font-size':44,'text-anchor':'middle'},s); });
+    for(k=0;k<12;k++){ var p=P(k*30+15,345); el('text',{x:p.x,y:p.y+9,'class':'num','font-size':26,'text-anchor':'middle'},String(k+1)); }
+    [['☉',100],['☽',220],['☿',85],['♀',130],['♂',280],['♃',25],['♄',250]].forEach(function(x){
+      var p=P(x[1],690); el('text',{x:p.x,y:p.y+17,'class':'glifo','font-size':52,'text-anchor':'middle'},x[0]+VS);
+      linea(P(x[1],762),P(x[1],780),'medio'); var d=P(x[1],300); el('circle',{cx:d.x,cy:d.y,r:5,fill:'currentColor'});
+    });
+    [[100,220],[100,280],[130,250],[25,85],[220,280]].forEach(function(a){ linea(P(a[0],300),P(a[1],300),'medio'); });
+  })();
+
+  /* aparecer al hacer scroll */
+  var obs = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('visto'); obs.unobserve(e.target); } });
+  },{threshold:.15}) : null;
+  function observar(nodos){ nodos.forEach(function(n){ if(obs) obs.observe(n); else n.classList.add('visto'); }); }
+
+  $('sinHora').addEventListener('change', function(){
+    var s=this.checked; $('avisoSinHora').hidden=!s;
+    $('hora').disabled=s; $('minuto').disabled=s; $('filaHora').style.opacity=s?.4:1;
+  });
+
+  /* ---------- Búsqueda de la ciudad ----------
+     Lista propia de ciudades (GeoNames, CC BY 4.0) en la carpeta ciudades/: un archivo por cada
+     tres letras iniciales. No depende de ningún servicio externo. */
+  var cacheCiudades={};
+  var nombrePais = (window.Intl && Intl.DisplayNames) ? new Intl.DisplayNames(['es'],{type:'region'}) : null;
+  function pais(cc){ try{ return nombrePais ? nombrePais.of(cc) : cc; }catch(e){ return cc; } }
+  function normalizar(s){ return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+  function cargarGrupo(pref){
+    if(!cacheCiudades[pref]) cacheCiudades[pref]=fetch('https://trininavarro.github.io/carta-natal/ciudades/'+pref+'.json').then(function(r){ if(r.status===404) return []; if(!r.ok) throw new Error(); return r.json(); });
+    return cacheCiudades[pref];
+  }
+  function buscar(){
+    var texto=$('lugar').value, ul=$('opciones');
+    lugarElegido=null; $('elegido').hidden=true;
+    var partes=texto.split(','), q=normalizar(partes[0]), filtro=normalizar(partes.slice(1).join(' '));
+    if(q.length<3){ ul.innerHTML=''; mostrarError('Escribe al menos tres letras de tu ciudad.'); return; }
+    mostrarError(''); ul.innerHTML='<li class="nota">Buscando…</li>';
+    cargarGrupo(q.slice(0,3).replace(/ /g,'_')).then(function(filas){
+      var res=[];
+      filas.forEach(function(f){
+        var exacta=f[0].indexOf(q)>=0, empieza=exacta||f[0].some(function(k){ return k.indexOf(q)===0; });
+        if(!empieza) return;
+        var region=f[2], nPais=pais(f[3]);
+        if(filtro && normalizar(region+' '+nPais+' '+f[3]).indexOf(filtro)<0) return;
+        res.push({nombre:f[1], region:region, pais:nPais, lat:f[4], lon:f[5], zona:f[6], pob:f[7], exacta:exacta});
+      });
+      res.sort(function(a,b){ return (b.exacta-a.exacta) || (b.pob-a.pob); });
+      var vistos={}; res=res.filter(function(x){ var k=x.nombre+'|'+x.region+'|'+x.pais; if(vistos[k]) return false; vistos[k]=1; return true; }).slice(0,8);
+      if(!res.length){ ul.innerHTML='<li class="nota">No encontré esa ciudad. Revisa cómo está escrita o elige la ciudad más cercana a donde naciste.</li>'; return; }
+      ul.innerHTML='';
+      res.forEach(function(x){
+        var li=document.createElement('li'), b=document.createElement('button');
+        b.type='button';
+        var lugar=[x.region,x.pais].filter(Boolean).join(', ');
+        b.innerHTML=esc(x.nombre)+' <small>· '+esc(lugar)+'</small>';
+        b.addEventListener('click', function(){
+          lugarElegido={nombre:x.nombre, region:lugar, lat:x.lat, lon:x.lon, zona:x.zona};
+          ul.innerHTML=''; $('lugar').value=x.nombre;
+          var el=$('elegido'); el.innerHTML='Lugar: <strong>'+esc(x.nombre)+'</strong>, '+esc(lugar); el.hidden=false;
+        });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      if(res.length===1) ul.querySelector('button').click();
+    }).catch(function(){ ul.innerHTML='<li class="error">No pude buscar la ciudad. Revisa tu conexión e inténtalo de nuevo.</li>'; });
+  }
+  $('buscar').addEventListener('click', buscar);
+  $('lugar').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); buscar(); } });
+  $('lugar').addEventListener('input', function(){ if(lugarElegido){ lugarElegido=null; $('elegido').hidden=true; } });
+
+  /* ---------- Calcular ---------- */
+  $('form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var dia=+$('dia').value, mes=+$('mes').value, anio=+$('anio').value;
+    var sinHora=$('sinHora').checked, hora=+$('hora').value, minuto=+($('minuto').value||0);
+    if(!dia||!mes||!anio) return mostrarError('Falta tu fecha de nacimiento.');
+    if(anio<1900||anio>2100) return mostrarError('El año tiene que estar entre 1900 y 2100.');
+    var prueba=new Date(Date.UTC(anio,mes-1,dia));
+    if(prueba.getUTCDate()!==dia) return mostrarError('Esa fecha no existe. Revisa el día y el mes.');
+    if(!sinHora){
+      if($('hora').value==='') return mostrarError('Falta la hora. Si no la sabes, marca «No sé mi hora de nacimiento».');
+      if(hora<0||hora>23||minuto<0||minuto>59) return mostrarError('Revisa la hora: va de 0 a 23, y los minutos de 0 a 59.');
+    }
+    if(!lugarElegido) return mostrarError('Busca tu ciudad y elígela de la lista.');
+    mostrarError('');
+    if(sinHora){ hora=12; minuto=0; }
+    if(!window.Astro) return mostrarError('La calculadora aún se está cargando. Espera un segundo y vuelve a intentarlo.');
+    var t=Astro.localAUTC(anio,mes,dia,hora,minuto,lugarElegido.zona);
+    var boton=document.querySelector('.btn'); boton.disabled=true; boton.textContent='Calculando…';
+    Astro.calcularCarta({utc:t.utc, latitud:lugarElegido.lat, longitud:lugarElegido.lon, conHora:!sinHora})
+      .then(function(carta){ pintar(carta,{dia:dia,mes:mes,anio:anio,hora:hora,minuto:minuto,sinHora:sinHora,desfase:t.desfase}); })
+      .catch(function(){ mostrarError('No pude calcular la carta. Recarga la página e inténtalo de nuevo.'); })
+      .then(function(){ boton.disabled=false; boton.textContent='Calcular mi carta'; });
+  });
+
+  function pintar(c, d){
+    var sol=c.planetas[0], luna=c.planetas[1];
+    var fecha=d.dia+' de '+MESES[d.mes-1]+' de '+d.anio;
+    $('resumenDatos').textContent='Naciste el '+fecha+(d.sinHora?'':' a las '+dos(d.hora)+':'+dos(d.minuto))+' en '+lugarElegido.nombre+'.';
+
+    var claves=[
+      {g:GLIFO.sol+VS, n:'Sol', p:sol, t:TEXTO.sol},
+      {g:GLIFO.luna+VS, n:'Luna', p:luna, t:TEXTO.luna+(c.lunaDudosa?' Ojo: ese día la Luna cambió de signo, así que sin la hora no se puede saber con certeza.':'')},
+      {g:'Ac', ac:true, n:'Ascendente', p:d.sinHora?null:c.asc, t:d.sinHora?'Para conocerlo necesitas tu hora de nacimiento.':TEXTO.asc}
+    ];
+    $('claves').innerHTML=claves.map(function(k,i){
+      return '<div class="clave in d'+(i+1)+'"><div class="gl'+(k.ac?' ac':'')+'" aria-hidden="true">'+k.g+'</div>'+
+        '<p class="que">Tu '+k.n+' en</p><h3>'+(k.p?esc(k.p.signo):'—')+'</h3>'+
+        (k.p?'<p class="gr">'+k.p.texto+(k.p.casa?' · casa '+k.p.casa:'')+'</p>':'')+
+        '<p class="txt">'+esc(k.t)+'</p></div>';
+    }).join('');
+    // en el Ascendente no tiene sentido «casa 1» repetido
+    if(!d.sinHora){ var g=$('claves').querySelectorAll('.gr')[2]; if(g) g.textContent=c.asc.texto; }
+
+    $('thCasa').hidden=d.sinHora; $('leerCasa').hidden=d.sinHora;
+    $('tabla').innerHTML=c.planetas.map(function(p){
+      return '<tr><td><span class="gp" aria-hidden="true">'+GLIFO[p.clave]+VS+'</span>'+p.nombre+'</td><td>'+p.signo+'</td><td class="num">'+p.texto+(p.retrogrado?' R':'')+'</td>'+(d.sinHora?'':'<td class="num">'+p.casa+'</td>')+'</tr>';
+    }).join('') + (d.sinHora?'':
+      '<tr><td><span class="gp" aria-hidden="true">Ac</span>Ascendente</td><td>'+c.asc.signo+'</td><td class="num">'+c.asc.texto+'</td><td class="num">1</td></tr>'+
+      '<tr><td><span class="gp" aria-hidden="true">Mc</span>Medio Cielo</td><td>'+c.mc.signo+'</td><td class="num">'+c.mc.texto+'</td><td class="num">10</td></tr>');
+    $('detCasas').hidden=d.sinHora;
+    if(!d.sinHora) $('tablaCasas').innerHTML=c.casas.map(function(x){ return '<tr><td>'+x.casa+'</td><td>'+x.signo+'</td><td class="num">'+x.texto+'</td></tr>'; }).join('');
+
+    var off=d.desfase/60, offTxt='UTC'+(off>=0?'+':'−')+Math.abs(off).toString().replace('.',',');
+    var lat=lugarElegido.lat, lon=lugarElegido.lon;
+    $('datosUsados').innerHTML='Datos usados: '+esc(fecha)+(d.sinHora?', sin hora (se usó el mediodía)':', '+dos(d.hora)+':'+dos(d.minuto)+' hora local ('+offTxt+')')+
+      ' · '+esc(lugarElegido.nombre)+', '+esc(lugarElegido.region)+' ('+Math.abs(lat).toFixed(2)+'°'+(lat<0?'S':'N')+', '+Math.abs(lon).toFixed(2)+'°'+(lon<0?'O':'E')+')'+
+      ' · Zodiaco tropical'+(d.sinHora?'':' · '+esc(c.sistema))+' · Nodo verdadero · R = retrógrado · Calculado con Swiss Ephemeris · Ciudades: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0).';
+
+    var msg='Hola Trini, calculé mi carta natal en tu web (Sol en '+sol.signo+', Luna en '+luna.signo+(d.sinHora?'':', Ascendente en '+c.asc.signo)+') y quiero saber cómo profundizar en mi mapa.';
+    $('btnWsp').href='https://wa.me/34617548159?text='+encodeURIComponent(msg);
+
+    var svg=dibujarRueda(c, d.sinHora);
+    $('rueda').innerHTML=svg; $('detras').innerHTML=svg;
+
+    var res=$('resultado'); res.hidden=false;
+    res.querySelectorAll('.visto').forEach(function(n){ n.classList.remove('visto'); });
+    observar([].slice.call(res.querySelectorAll('.res-titulo,.claves,.mapa')));
+    res.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  /* ---------- La rueda: la carta real, en líneas finas ---------- */
+  function colocarPlanetas(planetas){
+    // Los planetas juntos se abren en abanico en dos pistas (exterior e interior),
+    // sin salirse de su signo cuando caben: así se ve que están juntos y no se pisan.
+    var PASO=5.5, ps=planetas.map(function(p){ return {p:p, pos:p.lon, pista:0}; }).sort(function(a,b){return a.p.lon-b.p.lon;});
+    var grupos=[]; ps.forEach(function(x){ var g=grupos[grupos.length-1]; if(g && x.p.lon-g[g.length-1].p.lon<8) g.push(x); else grupos.push([x]); });
+    function ordenar(g){
+      var media=g.reduce(function(s,x){return s+x.p.lon;},0)/g.length, ancho=(g.length-1)*PASO, ini=media-ancho/2;
+      var s0=Math.floor(g[0].p.lon/30), s1=Math.floor(g[g.length-1].p.lon/30);
+      if(s0===s1 && ancho<=27){ ini=Math.max(ini, s0*30+1.5); ini=Math.min(ini, s0*30+28.5-ancho); }
+      g.forEach(function(x,i){ x.pos=ini+i*PASO; x.pista=g.length>1?i%2:0; });
+    }
+    for(var it=0;it<30;it++){
+      grupos.forEach(ordenar);
+      var unido=false;
+      for(var k=0;k<grupos.length-1;k++){
+        var A=grupos[k], B=grupos[k+1];
+        if(B[0].pos-A[A.length-1].pos<PASO+1){ grupos.splice(k,2,A.concat(B)); unido=true; break; }
+      }
+      if(!unido) break;
+    }
+    return ps;
+  }
+
+  function dibujarRueda(c, sinHora){
+    var cx=300, cy=300, R1=290, R2=248, R4=118, RA=108;
+    var base = sinHora ? 0 : c.asc.lon; // el Ascendente a la izquierda
+    function pt(lon, r){ var a=(180+(lon-base))*Math.PI/180; return [ (cx+r*Math.cos(a)).toFixed(2), (cy-r*Math.sin(a)).toFixed(2) ]; }
+    function ln(a,b,cl){ return '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" class="'+cl+'"/>'; }
+    function tx(p,cl,fs,t){ return '<text x="'+p[0]+'" y="'+p[1]+'" class="'+cl+'"'+(fs?' font-size="'+fs+'"':'')+' text-anchor="middle" dominant-baseline="central">'+t+'</text>'; }
+    var s='<svg viewBox="-46 -46 692 692" role="img" aria-label="Rueda de tu carta natal">';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R1+'" class="medio"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(R1+8)+'" class="fino"/><circle cx="'+cx+'" cy="'+cy+'" r="'+R2+'" class="medio"/><circle cx="'+cx+'" cy="'+cy+'" r="'+R4+'" class="fino"/>';
+    for(var i=0;i<12;i++){
+      s+=ln(pt(i*30,R2),pt(i*30,R1),'medio');
+      s+=tx(pt(i*30+15,(R1+R2)/2),'glifo',22,GLIFO_SIGNO[i]);
+      for(var g=5;g<30;g+=5) s+=ln(pt(i*30+g,R2),pt(i*30+g,R2+(g===15?9:5)),'fino');
+    }
+    if(!sinHora){
+      for(var h=0;h<12;h++){
+        var cu=c.casas[h].lon, eje=(h===0||h===3||h===6||h===9);
+        s+=ln(pt(cu,R4),pt(cu,eje?R1+16:R2),eje?'eje':'fino');
+        var sig=c.casas[(h+1)%12].lon, mid=cu+(((sig-cu)+360)%360)/2;
+        s+=tx(pt(mid,R4+13),'num',11,String(h+1));
+      }
+      s+=tx(pt(c.asc.lon,R1+32),'t-eje',0,'Ac')+tx(pt(c.mc.lon,R1+32),'t-eje',0,'Mc');
+    }
+    // aspectos mayores entre planetas (sin el nodo)
+    var pl=c.planetas.filter(function(p){return p.clave!=='nodo';});
+    var ASP=[[180,8,'asp-tenso'],[90,7,'asp-tenso'],[120,7,'asp-suave'],[60,5,'asp-suave']];
+    for(var a=0;a<pl.length;a++) for(var b=a+1;b<pl.length;b++){
+      var dist=Math.abs(((pl[a].lon-pl[b].lon)+540)%360-180);
+      for(var q=0;q<ASP.length;q++) if(Math.abs(dist-ASP[q][0])<=ASP[q][1]){ s+=ln(pt(pl[a].lon,RA),pt(pl[b].lon,RA),ASP[q][2]); break; }
+    }
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+RA+'" class="fino"/>';
+    // planetas
+    colocarPlanetas(c.planetas).forEach(function(x){
+      var rG = x.pista ? 168 : 222, rT = x.pista ? 147 : 201;
+      s+=ln(pt(x.p.lon,R2),pt(x.p.lon,R2-9),'medio');
+      if(Math.abs(x.pos-x.p.lon)>1.5 || x.pista) s+=ln(pt(x.p.lon,R2-10),pt(x.pos,rG+13),'fino');
+      var dot=pt(x.p.lon,RA); s+='<circle cx="'+dot[0]+'" cy="'+dot[1]+'" r="2.4" fill="currentColor"/>';
+      s+=tx(pt(x.pos,rG),'glifo',23,GLIFO[x.p.clave]+VS);
+      s+=tx(pt(x.pos,rT),'num',10,x.p.grados+'°'+(x.p.retrogrado?'R':''));
+    });
+    return s+'</svg>';
+  }
+})();
+</script>
+</div>

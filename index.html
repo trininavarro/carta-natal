@@ -46,13 +46,12 @@ svg .num{fill:currentColor;fill-opacity:.55;font-family:var(--sans);font-weight:
 .previo{font-family:var(--serif);font-style:italic;font-size:1.35rem;margin-bottom:auto;padding-bottom:48px}
 .portada .wrap{flex:1;display:flex;flex-direction:column;justify-content:flex-end}
 .portada h1{font-size:clamp(3.4rem,11.5vw,8.6rem);line-height:.9;letter-spacing:-.015em;position:relative}
-.portada h1 em{display:block;padding-left:.9em}
+.portada h1 em{display:block}
 .portada .sub{margin-top:22px;max-width:27rem;font-size:1.15rem;position:relative}
 .bajar{align-self:flex-start;display:inline-block;margin-top:34px;font-family:var(--serif);font-style:italic;font-size:1.35rem;color:var(--cafe);text-decoration:none;border-bottom:1px solid var(--burdeos);position:relative}
 @media (max-width:640px){
   .portada{min-height:68svh;padding-bottom:28px}
   .portada .cielo{width:150vw;right:-78vw;top:34%;opacity:.5}
-  .portada h1 em{padding-left:.45em}
 }
 
 /* ---------- Formulario ---------- */
@@ -92,15 +91,15 @@ input::placeholder{color:rgba(59,46,40,.4)}
 /* ---------- Resultado ---------- */
 #resultado{padding-top:56px}
 .res-titulo h2{font-size:clamp(2.8rem,8vw,5.4rem);line-height:.95}
-.res-titulo h2 em{display:block;padding-left:.7em}
+.res-titulo h2 em{display:block}
 .res-titulo p{margin-top:14px;color:var(--muted);font-size:1.1rem}
 
-/* las tres claves, en escalera */
+/* las tres claves, alineadas */
 .claves{margin-top:36px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:start}
 .clave{min-width:0}
-.clave:nth-child(2){margin-top:36px}.clave:nth-child(3){margin-top:72px}
 .clave .gl{font-family:var(--glifos);font-size:2rem;line-height:1;color:var(--cafe);opacity:.75}
 .clave .gl.ac{font-family:var(--serif);font-style:italic;font-size:1.7rem}
+.clave .gl{height:2rem}
 .clave .que{font-family:var(--serif);font-style:italic;font-size:1.25rem;margin-top:6px;color:var(--muted)}
 .clave h3{font-size:clamp(2.6rem,5vw,3.6rem);margin-top:2px}
 .clave .gr{font-size:.95rem;color:var(--muted);margin-top:6px}
@@ -108,7 +107,6 @@ input::placeholder{color:rgba(59,46,40,.4)}
 .clave:nth-child(3) h3{font-style:italic;color:var(--burdeos)}
 @media (max-width:760px){
   .claves{grid-template-columns:1fr;gap:24px}
-  .clave:nth-child(2){margin-top:0;margin-left:8%}.clave:nth-child(3){margin-top:0;margin-left:16%}
 }
 
 /* la rueda real, con las notas de cómo se lee */
