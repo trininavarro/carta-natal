@@ -1,0 +1,3 @@
+swisseph-wasm 1.0.0 (npm, prolaxu) — Swiss Ephemeris 2.10.03 de Astrodienst AG compilada a WebAssembly.
+Descargado el 16 dic 2026. Integridad npm: sha512-yXnD4IjoYYxhDmaTYf0L6AiFBnynWv9K7/Xr6AZ3xLvZ+t9eX0mdUo4r0KSxFvijVo1kqA55yUQ5z8kNvft6Xg==
+Licencia: AGPL-3.0-or-later (ver LICENSE). Revisado: solo carga sus propios archivos wasm/data.
