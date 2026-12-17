@@ -25,7 +25,7 @@ cuerpo = cuerpo.replace('<script type="module" src="motor.js"></script>',
                         '<script type="module" src="' + BASE + 'motor.js"></script>')
 assert BASE + 'motor.js' in cuerpo
 antes = cuerpo
-cuerpo = cuerpo.replace("fetch('ciudades/'+pref+'.json')", "fetch('" + BASE + "ciudades/'+pref+'.json')")
+cuerpo = cuerpo.replace("var RAIZ_CIUDADES='ciudades/';", "var RAIZ_CIUDADES='" + BASE + "ciudades/';")
 assert cuerpo != antes, 'no encontré la carga de ciudades'
 
 # GHL mete el bloque en una caja centrada: lo sacamos a todo el ancho de la pantalla

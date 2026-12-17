@@ -354,17 +354,31 @@ footer .links a{color:inherit}
   var nombrePais = (window.Intl && Intl.DisplayNames) ? new Intl.DisplayNames(['es'],{type:'region'}) : null;
   function pais(cc){ try{ return nombrePais ? nombrePais.of(cc) : cc; }catch(e){ return cc; } }
   function normalizar(s){ return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+  var RAIZ_CIUDADES='ciudades/';
   function cargarGrupo(pref){
-    if(!cacheCiudades[pref]) cacheCiudades[pref]=fetch('ciudades/'+pref+'.json').then(function(r){ if(r.status===404) return []; if(!r.ok) throw new Error(); return r.json(); });
+    if(!cacheCiudades[pref]) cacheCiudades[pref]=fetch(RAIZ_CIUDADES+pref+'.json').then(function(r){ if(r.status===404) return []; if(!r.ok) throw new Error(); return r.json(); });
     return cacheCiudades[pref];
   }
+  /* Los grupos muy grandes («san», «el »…) están divididos por más letras: _divididos.json dice cuáles. */
+  var divididos=null;
+  function grupoDe(q){
+    if(!divididos) divididos=fetch(RAIZ_CIUDADES+'_divididos.json').then(function(r){ return r.ok?r.json():[]; }).catch(function(){ return []; })
+      .then(function(a){ var o={}; a.forEach(function(x){ o[x]=1; }); return o; });
+    return divididos.then(function(d){
+      var pref=q.slice(0,3).replace(/ /g,'_');
+      while(d[pref] && q.length>pref.length) pref=q.slice(0,pref.length+1).replace(/ /g,'_');
+      return cargarGrupo(pref);
+    });
+  }
+  /* Primero las ciudades del país de quien busca (según la zona horaria de su dispositivo). */
+  var miZona=''; try{ miZona=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){}
   function buscar(){
     var texto=$('lugar').value, ul=$('opciones');
     lugarElegido=null; $('elegido').hidden=true;
     var partes=texto.split(','), q=normalizar(partes[0]), filtro=normalizar(partes.slice(1).join(' '));
     if(q.length<3){ ul.innerHTML=''; mostrarError('Escribe al menos tres letras de tu ciudad.'); return; }
     mostrarError(''); ul.innerHTML='<li class="nota">Buscando…</li>';
-    cargarGrupo(q.slice(0,3).replace(/ /g,'_')).then(function(filas){
+    grupoDe(q).then(function(filas){
       var res=[];
       filas.forEach(function(f){
         var exacta=f[0].indexOf(q)>=0, empieza=exacta||f[0].some(function(k){ return k.indexOf(q)===0; });
@@ -373,8 +387,9 @@ footer .links a{color:inherit}
         if(filtro && normalizar(region+' '+nPais+' '+f[3]).indexOf(filtro)<0) return;
         res.push({nombre:f[1], region:region, pais:nPais, lat:f[4], lon:f[5], zona:f[6], pob:f[7], exacta:exacta});
       });
-      res.sort(function(a,b){ return (b.exacta-a.exacta) || (b.pob-a.pob); });
-      var vistos={}; res=res.filter(function(x){ var k=x.nombre+'|'+x.region+'|'+x.pais; if(vistos[k]) return false; vistos[k]=1; return true; }).slice(0,8);
+      function peso(x){ return x.pob*(x.zona===miZona?50:1); } /* las de su país pesan más, sin tapar a las grandes */
+      res.sort(function(a,b){ return (b.exacta-a.exacta) || (peso(b)-peso(a)); });
+      var vistos={}; res=res.filter(function(x){ var k=x.nombre+'|'+x.region+'|'+x.pais; if(vistos[k]) return false; vistos[k]=1; return true; }).slice(0,10);
       if(!res.length){ ul.innerHTML='<li class="nota">No encontré esa ciudad. Revisa cómo está escrita o elige la ciudad más cercana a donde naciste.</li>'; return; }
       ul.innerHTML='';
       res.forEach(function(x){
